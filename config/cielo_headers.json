@@ -1,0 +1,67 @@
+{
+  "fields": {
+    "amount_usd": {
+      "aliases": [
+        "amount_usd",
+        "amount",
+        "usd_value",
+        "value_usd",
+        "amount",
+        "amountUSD"
+      ],
+      "kind": "decimal"
+    },
+    "chain": {
+      "aliases": [
+        "chain",
+        "network",
+        "chain",
+        "network"
+      ],
+      "kind": "text"
+    },
+    "label": {
+      "aliases": [
+        "label",
+        "name",
+        "note",
+        "note",
+        "label"
+      ],
+      "kind": "text"
+    },
+    "timestamp": {
+      "aliases": [
+        "timestamp",
+        "time",
+        "date",
+        "datetime",
+        "time"
+      ],
+      "kind": "timestamp"
+    },
+    "tx_hash": {
+      "aliases": [
+        "tx_hash",
+        "txhash",
+        "hash",
+        "transaction_hash",
+        "tx_hash"
+      ],
+      "kind": "text"
+    },
+    "wallet": {
+      "aliases": [
+        "wallet",
+        "wallet_address",
+        "address",
+        "walletaddress",
+        "address"
+      ],
+      "kind": "address"
+    }
+  },
+  "required": [
+    "wallet"
+  ]
+}
