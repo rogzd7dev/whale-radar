@@ -1,0 +1,90 @@
+# Whale Radar — Read-Only Polymarket & Hyperliquid Whale Monitor
+
+A pure-Python (standard library only) toolkit for tracking large-wallet
+activity across Polymarket and Hyperliquid. It imports Cielo watchlist
+exports with automatic header mapping, normalizes trades into a unified
+event model, scores them with a configurable tier rule set, and replays
+historical event files deterministically.
+
+Strictly read-only by design: zero private keys, zero signing, zero order
+placement. The network layer only issues public read-only queries
+(Polymarket Gamma/CLOB/Data public endpoints via GET; the Hyperliquid Info
+API, whose query types are locked down by an allowlist). Unit tests run
+entirely on mock transports.
+
+## Contents
+
+| Path | Purpose |
+| --- | --- |
+| `cli.py` | Unified CLI with four subcommands |
+| `whale_radar/` | Core package: read-only clients, event model, scoring, replay, Cielo importer, offline Builder Code adapter |
+| `config/scoring.json` | Scoring thresholds (all tiers and weights live here, not in code) |
+| `config/cielo_headers.json` | Cielo CSV header alias mapping (adaptable without code changes) |
+| `samples/` | Sample Cielo export, sample events, and a 91-wallet smart-money address set |
+| `tests/` | Unit tests (mock transports only) |
+| `site/` | Product landing page (static HTML) |
+
+## Quick start
+
+```bash
+# 1. import a Cielo CSV export (header hot-mapping)
+python3 cli.py import-cielo samples/sample_cielo.csv --out import_result.json
+
+# 2. offline watch-sample run over an address set (local sample events, zero network)
+python3 cli.py watch-sample --addresses samples/top91_smart_money.csv \
+    --events samples/sample_events.jsonl --out watch_summary.csv
+
+# 3. score events and write CSV + Markdown reports (every rule hit traced)
+python3 cli.py score-report --events samples/sample_events.jsonl \
+    --addresses samples/top91_smart_money.csv \
+    --out-csv score_report.csv --out-md score_report.md
+
+# 4. render a scoring CSV as a self-contained static HTML dashboard
+python3 cli.py export-html --input score_report.csv --out dashboard.html
+```
+
+Requires Python 3.12+. No installation step and no dependencies.
+Exit codes: 0 = success, 1 = data/format error (printed with a trace),
+2 = bad arguments or missing file.
+
+## How it works
+
+- **Cielo import** — `whale_radar/cielo.py` maps export headers through
+  `config/cielo_headers.json` (case-insensitive aliases, BOM/space tolerant).
+  Row-level problems are collected into an `errors` list with line numbers;
+  bad rows are skipped and counted, never silently dropped.
+- **Event model** — Polymarket and Hyperliquid fills are normalized into one
+  `WhaleEvent` structure. Amounts are `Decimal`, timestamps are epoch
+  seconds, addresses are lowercased.
+- **Scoring** — `whale_radar/scoring.py` is a pure function of an event plus
+  the thresholds in `config/scoring.json` (notional tiers, size relative to
+  market liquidity, wallet labels). Every rule hit is recorded in the result.
+- **Replay** — `whale_radar/replay.py` replays local JSONL/CSV event files in
+  `(timestamp, original row order)` so the same input always produces the
+  same output, with per-tier counts and totals.
+- **Builder Code adapter** — `whale_radar/builder_code.py` builds *unsigned*
+  order data structures carrying a bytes32 Builder Code and structurally
+  validates `listBuilderTrades` responses. It contains no signing or
+  order-submission code path.
+
+## Samples
+
+- `samples/sample_cielo.csv` — a two-row Cielo-style export for `import-cielo`.
+- `samples/sample_events.jsonl` — three sample events for watch/score runs.
+- `samples/top91_smart_money.csv` — 91 leaderboard wallets (Polymarket 50,
+  Hyperliquid 41) with rank, PnL and volume figures. See
+  `samples/README.md` for provenance and for how this English release
+  edition differs from the original research file.
+
+## Tests
+
+```bash
+python3 -m unittest discover -s tests
+```
+
+76 tests, all offline against mock transports and local fixtures.
+
+## License
+
+License to be determined. This bundle is distributed for review purposes;
+no open-source license has been selected yet.
