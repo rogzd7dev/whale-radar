@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Whale Radar — 5-Minute Cielo Migration for Polymarket &amp; Hyperliquid</title>
+<style>
+:root {
+  --bg: #070b12;
+  --surface: #0f1624;
+  --surface-2: #151f33;
+  --border: #22304a;
+  --text: #e6edf7;
+  --muted: #8ea3c1;
+  --accent: #38bdf8;
+  --accent-2: #34d399;
+  --warn: #fbbf24;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif; background: radial-gradient(circle at 15% 0%, #10203a 0%, var(--bg) 45%); color: var(--text); line-height: 1.6; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.nav { max-width: 1120px; margin: 0 auto; padding: 20px 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(34,48,74,0.6); }
+.logo { font-weight: 700; font-size: 16px; letter-spacing: 0.4px; color: #fff; }
+.nav-links { display: flex; gap: 20px; font-size: 14px; color: var(--muted); }
+.nav-links a { color: var(--muted); }
+.nav-links a:hover { color: #fff; text-decoration: none; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 48px 24px 80px; }
+.badge { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; background: rgba(56,189,248,0.12); color: var(--accent); border: 1px solid rgba(56,189,248,0.3); margin-bottom: 16px; }
+.badge-warn { background: rgba(251,191,36,0.12); color: var(--warn); border-color: rgba(251,191,36,0.35); }
+.badge-green { background: rgba(52,211,153,0.12); color: var(--accent-2); border-color: rgba(52,211,153,0.35); }
+h1 { font-size: clamp(30px, 4.4vw, 48px); line-height: 1.15; margin: 0 0 16px; color: #fff; letter-spacing: -0.02em; }
+.lead { font-size: 18px; color: var(--muted); max-width: 760px; margin: 0 0 28px; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 36px; }
+.btn { display: inline-block; padding: 12px 22px; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer; border: 1px solid transparent; transition: opacity .15s; }
+.btn-primary { background: var(--accent); color: #06101c; }
+.btn-secondary { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+.btn:hover { opacity: 0.9; text-decoration: none; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin: 28px 0 48px; }
+.stat { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; }
+.stat .k { font-size: 24px; font-weight: 700; color: #fff; }
+.stat .v { font-size: 13px; color: var(--muted); }
+section { margin-top: 56px; }
+h2 { font-size: 26px; margin: 0 0 10px; color: #fff; }
+.sec-sub { color: var(--muted); font-size: 15px; margin: 0 0 22px; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+input[type="search"], select { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 9px 12px; border-radius: 8px; font-size: 14px; }
+input[type="search"] { min-width: 240px; flex: 1; }
+.table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid rgba(34,48,74,0.7); vertical-align: top; }
+th { background: var(--surface-2); color: #9eb4d2; font-weight: 600; }
+tr:last-child td { border-bottom: none; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; display: flex; flex-direction: column; }
+.card.featured { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(56,189,248,0.25); }
+.price { font-size: 32px; font-weight: 700; color: #fff; margin: 10px 0 4px; }
+.price span { font-size: 14px; color: var(--muted); font-weight: 400; }
+ul.clean { list-style: none; padding: 0; margin: 14px 0 20px; color: var(--muted); font-size: 14px; flex: 1; }
+ul.clean li { margin: 7px 0; padding-left: 16px; position: relative; }
+ul.clean li::before { content: "•"; color: var(--accent-2); position: absolute; left: 0; }
+.paybox { background: var(--surface-2); border: 1px dashed var(--accent); border-radius: 12px; padding: 22px 24px; margin-top: 24px; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13px; background: #080d17; border: 1px solid var(--border); padding: 10px 12px; border-radius: 8px; overflow-x: auto; color: #a5f3fc; }
+details { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; margin-bottom: 10px; }
+summary { cursor: pointer; font-weight: 600; color: #fff; font-size: 15px; }
+details p { color: var(--muted); font-size: 14px; margin: 10px 0 0; }
+footer { max-width: 1120px; margin: 0 auto; padding: 28px 24px 48px; border-top: 1px solid rgba(34,48,74,0.6); color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="logo">WHALE RADAR</div>
+  <div class="nav-links">
+    <a href="#timeline">Migration Window</a>
+    <a href="#demo">Interactive Feed</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#payment">USDC Checkout</a>
+    <a href="#faq">FAQ</a>
+  </div>
+</nav>
+<main class="wrap">
+  <div class="badge badge-warn">CIELO SUNSET WINDOW · EXPORT OPENS DEC 28 · SHUTDOWN JAN 20</div>
+  <h1>Migrate Your Cielo Watchlist in 5 Minutes.<br>Track Polymarket &amp; Hyperliquid Whales Locally.</h1>
+  <p class="lead">Open-source, strictly read-only, zero-private-key wallet radar. Drop in your Cielo CSV export with automatic header mapping, score smart-money fills across Polymarket Data API and Hyperliquid Info API, and run deterministic historical replays with zero SaaS lock-in.</p>
+  <div class="cta-row">
+    <a class="btn btn-primary" href="#timeline">See 3-Step Migration</a>
+    <a class="btn btn-secondary" href="#demo">Inspect Sample Scoring</a>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">Dec 28</div><div class="v">Cielo CSV Export Window Opens</div></div>
+    <div class="stat"><div class="k">Jan 20</div><div class="v">Cielo Service Sunset Deadline</div></div>
+    <div class="stat"><div class="k">Zero Keys</div><div class="v">100% Read-Only Public Endpoints</div></div>
+    <div class="stat"><div class="k">Stdlib Core</div><div class="v">Python Pure-Stdlib v0.1 Architecture</div></div>
+  </div>
+
+  <section id="timeline">
+    <h2>3-Step Cielo CSV Hot-Mapping Migration</h2>
+    <p class="sec-sub">Built-in <code>whale_radar/cielo.py</code> + <code>config/cielo_headers.json</code> handles column aliases automatically and logs row-level validation without silently dropping addresses.</p>
+    <div class="grid-3">
+      <div class="card">
+        <div class="badge">STEP 1 · DEC 28</div>
+        <h3>Export Cielo CSV</h3>
+        <p style="color:var(--muted);font-size:14px">Download your tracked wallet list as CSV from Cielo as soon as the Dec 28 export tool goes live.</p>
+      </div>
+      <div class="card">
+        <div class="badge badge-green">STEP 2 · 60 SECONDS</div>
+        <h3>Parse &amp; Normalize</h3>
+        <div class="mono">parse_cielo_csv("cielo_export.csv")</div>
+        <p style="color:var(--muted);font-size:14px">Maps address, label, chain, and notes into normalized <code>WhaleEvent</code> watchlists with zero manual spreadsheet cleanup.</p>
+      </div>
+      <div class="card">
+        <div class="badge">STEP 3 · RUN READ-ONLY</div>
+        <h3>Score &amp; Replay</h3>
+        <div class="mono">replay(events, load_scoring_config())</div>
+        <p style="color:var(--muted);font-size:14px">Scores Polymarket Gamma/Data fills and Hyperliquid <code>userFills</code> / <code>clearinghouseState</code> with full rule-hit audit trails.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="demo">
+    <h2>Interactive Scored Whale Feed Preview</h2>
+    <p class="sec-sub">Sample output structure produced by <code>whale_radar/scoring.py</code> and <code>replay.py</code>.</p>
+    <div class="controls">
+      <select id="venue">
+        <option value="ALL">All Venues (Polymarket + Hyperliquid)</option>
+        <option value="Polymarket">Polymarket Only</option>
+        <option value="Hyperliquid">Hyperliquid Only</option>
+      </select>
+      <select id="tier">
+        <option value="ALL">All Tiers</option>
+        <option value="TIER-1 WHALE">TIER-1 WHALE</option>
+        <option value="TIER-2 SMART">TIER-2 SMART</option>
+        <option value="TIER-3 WATCH">TIER-3 WATCH</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Venue</th><th>Wallet</th><th>Market</th><th>Side</th><th>Notional</th><th>Tier</th><th>Triggered Rule</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <h2>Open-Source Core + Pure USDC Pro Tiers</h2>
+    <div class="grid-3">
+      <div class="card">
+        <div class="badge">OPEN SOURCE</div>
+        <h3>Core CLI &amp; Cielo Migrator</h3>
+        <div class="price">0 <span>USDC forever</span></div>
+        <ul class="clean">
+          <li>Cielo CSV hot-mapper &amp; validation</li>
+          <li>Read-only Polymarket &amp; Hyperliquid clients</li>
+          <li>Deterministic JSONL replay &amp; scoring engine</li>
+          <li>Offline Builder Code (bytes32) order helper</li>
+        </ul>
+        <a class="btn btn-secondary" href="#timeline">Self-Host Free</a>
+      </div>
+      <div class="card featured">
+        <div class="badge badge-green">PRO ALERTS</div>
+        <h3>Curated Smart-Money Pack</h3>
+        <div class="price">49 <span>USDC / month</span></div>
+        <ul class="clean">
+          <li>Pre-verified Top 90+ Polymarket &amp; Hyperliquid leaderboard wallets</li>
+          <li>Custom scoring thresholds &amp; Telegram alert templates</li>
+          <li>Weekly leaderboard refresh &amp; win-rate pruning</li>
+          <li>Direct USDC payment via automated tail-amount matching</li>
+        </ul>
+        <a class="btn btn-primary" href="#payment">Reserve Pro in USDC</a>
+      </div>
+      <div class="card">
+        <div class="badge">DESK LICENSE</div>
+        <h3>Team Self-Hosted Setup</h3>
+        <div class="price">199 <span>USDC one-time</span></div>
+        <ul class="clean">
+          <li>Full source bundle + custom Cielo alias mapping</li>
+          <li>Multi-desk scoring rules &amp; HTML dashboard export</li>
+          <li>Zero telemetry, runs strictly inside your own VPS</li>
+          <li>1-on-1 async setup support via Telegram</li>
+        </ul>
+        <a class="btn btn-secondary" href="#payment">Pay with USDC</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="payment">
+    <h2>Pure On-Chain USDC Settlement (Tail-Amount Verified)</h2>
+    <div class="paybox">
+      <p style="margin-top:0"><strong>Zero Stripe · Zero PayPal · Zero Custody.</strong> Powered by deterministic USDC tail-amount order matching (<code>tail_unit = 0.000001</code>).</p>
+      <div class="mono">EVM (Base / Arbitrum / Polygon) USDC Address: 0xYOUR_USDC_WALLET_ADDRESS_PLACEHOLDER</div>
+      <div class="mono" style="margin-top:8px">Solana USDC Address: YOUR_SOLANA_USDC_ADDRESS_PLACEHOLDER</div>
+      <p style="margin-bottom:0;color:var(--muted);font-size:13px">Before launch: replace placeholder addresses above with your verified self-custody wallet.</p>
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2>Frequently Asked Questions</h2>
+    <details><summary>Does Whale Radar ever ask for private keys or wallet signatures?</summary><p>Never. All Polymarket and Hyperliquid modules are strictly read-only. Even the CLOB V2 Builder Code module builds unsigned offline structures only.</p></details>
+    <details><summary>What if Cielo changes CSV column names on Dec 28?</summary><p>Header aliases live in <code>config/cielo_headers.json</code>, so updating a column name takes one line of JSON without modifying Python code.</p></details>
+  </section>
+</main>
+<footer>
+  <div>Whale Radar · Read-Only Cielo Migration Toolkit</div>
+  <div>Zero Tracking · Pure Static HTML · Direct USDC Only</div>
+</footer>
+<script>
+const ROWS = [{"venue":"Polymarket","wallet":"0x4bFb...982E","market":"US Macro / Rate Path 2027","side":"BUY YES","size":"$42,500","tier":"TIER-1 WHALE","rule":"size>=25k + high_win_rate"},{"venue":"Hyperliquid","wallet":"0x91aC...3f10","market":"BTC-PERP","side":"LONG","size":"$185,000","tier":"TIER-1 WHALE","rule":"userFills>=100k + low_leverage"},{"venue":"Polymarket","wallet":"0x7cD2...11aB","market":"Crypto ETF Flows Q1 2027","side":"BUY NO","size":"$19,200","tier":"TIER-2 SMART","rule":"size>=15k + early_entry"},{"venue":"Hyperliquid","wallet":"0x3eF8...77cD","market":"SOL-PERP","side":"SHORT","size":"$68,400","tier":"TIER-2 SMART","rule":"clearinghouseState_delta"},{"venue":"Polymarket","wallet":"0xa12B...44eF","market":"Tech Earnings Beat","side":"BUY YES","size":"$12,800","tier":"TIER-3 WATCH","rule":"cielo_imported_tag"}];
+const tbody = document.getElementById('tbody');
+const venue = document.getElementById('venue');
+const tier = document.getElementById('tier');
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function render(){
+  const v = venue.value, t = tier.value;
+  const f = ROWS.filter(r => (v==='ALL'||r.venue===v) && (t==='ALL'||r.tier===t));
+  tbody.innerHTML = f.map(r => '<tr><td>'+esc(r.venue)+'</td><td><code>'+esc(r.wallet)+'</code></td><td>'+esc(r.market)+'</td><td>'+esc(r.side)+'</td><td><strong>'+esc(r.size)+'</strong></td><td>'+esc(r.tier)+'</td><td><code>'+esc(r.rule)+'</code></td></tr>').join('') || '<tr><td colspan="7" style="color:#8ea3c1">No matching events.</td></tr>';
+}
+venue.addEventListener('change', render);
+tier.addEventListener('change', render);
+render();
+</script>
+</body>
+</html>
