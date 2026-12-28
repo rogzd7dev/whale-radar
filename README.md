@@ -86,5 +86,4 @@ python3 -m unittest discover -s tests
 
 ## License
 
-License to be determined. This bundle is distributed for review purposes;
-no open-source license has been selected yet.
+MIT License
