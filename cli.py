@@ -265,7 +265,7 @@ def cmd_export_html(args) -> int:
         trs.append("<tr>" + "".join(f"<td>{html.escape(str(c))}</td>" for c in cells) + "</tr>")
     tier_line = " \u00b7 ".join(f"{html.escape(k)}: {v}" for k, v in sorted(tier_counts.items()))
     doc = f"""<!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <title>whale-radar Score Dashboard</title>
