@@ -1,4 +1,18 @@
-"""Polymarket public read-only client (Gamma + CLOB public endpoints, all GET, no signing, no order placement)."""
+"""Polymarket public read-only client (Gamma + CLOB public endpoints, all GET, no signing, no order placement).
+
+Data API trades run on v2 (measured live on 2026-12-30): the legacy
+data-api /trades endpoint answers HTTP 410 with a "Data API v1 has
+been retired" body pointing at /v2/. The v2 endpoint /v2/trades wraps
+rows in an envelope {"data": [...], "pagination": {"limit", "offset",
+"has_more", "next_cursor"}} and uses snake_case field names
+(proxy_wallet, condition_id, token_id, transaction_hash); size and
+price arrive as JSON numbers. The limit / offset / user /
+filterType / filterAmount parameters behave as before (all verified
+against the live endpoint). parse_trade reads the v2 names first and
+keeps the retired v1 camelCase names as a fallback, and fetch_trades
+accepts both the v2 envelope and a bare list payload, so recorded
+v1-era fixtures keep parsing unchanged.
+"""
 from __future__ import annotations
 
 from decimal import Decimal
@@ -29,17 +43,40 @@ class PolymarketClient:
             raise ValueError("gamma /markets returned a non-list")
         return [parse_market(m) for m in payload]
 
-    # ---------- Large trades (Data API public trades) ----------
-    def fetch_trades(self, min_notional_usd=None, limit: int = 100) -> list[WhaleEvent]:
+    # ---------- Large trades (Data API v2 public trades) ----------
+    def fetch_trades(self, min_notional_usd=None, limit: int = 100,
+                     user: str | None = None) -> list[WhaleEvent]:
         params: dict = {"limit": limit}
         if min_notional_usd is not None:
             params["filterType"] = "CASH"
             params["filterAmount"] = str(min_notional_usd)
-        status, payload = self.transport("GET", f"{self.data_base}/trades", params=params)
-        require_ok(status, payload, "data /trades")
-        if not isinstance(payload, list):
-            raise ValueError("data /trades returned a non-list")
-        return [e for e in (parse_trade(t) for t in payload) if e is not None]
+        if user is not None:
+            wallet = normalize_address(user)
+            if wallet is None:
+                raise ValueError("user is not a valid EVM address")
+            params["user"] = wallet
+        status, payload = self.transport("GET", f"{self.data_base}/v2/trades", params=params)
+        require_ok(status, payload, "data /v2/trades")
+        rows = extract_trade_rows(payload)
+        return [e for e in (parse_trade(t) for t in rows) if e is not None]
+
+
+def extract_trade_rows(payload) -> list:
+    """v2 envelope -> row list. A bare list (legacy v1 payload shape,
+    still used by recorded fixtures) is passed through unchanged."""
+    if isinstance(payload, list):
+        return payload
+    if isinstance(payload, dict) and isinstance(payload.get("data"), list):
+        return payload["data"]
+    raise ValueError("data /v2/trades returned an unexpected payload shape")
+
+
+def _first(t: dict, *names):
+    for name in names:
+        value = t.get(name)
+        if value is not None:
+            return value
+    return None
 
 
 def parse_market(m: dict) -> dict:
@@ -56,8 +93,11 @@ def parse_market(m: dict) -> dict:
 
 
 def parse_trade(t: dict) -> WhaleEvent | None:
-    """Data API trade -> WhaleEvent. When key fields (amount/time) are missing,
-    return None and let the caller count and trace it."""
+    """Data API v2 trade -> WhaleEvent. Field names are the v2
+    snake_case ones; the retired v1 camelCase names are accepted as a
+    fallback so older recorded payloads keep parsing. When key fields
+    (amount/time) are missing, return None and let the caller count
+    and trace it."""
     size = to_decimal(t.get("size"))
     price = to_decimal(t.get("price"))
     ts = to_timestamp(t.get("timestamp"))
@@ -65,15 +105,16 @@ def parse_trade(t: dict) -> WhaleEvent | None:
         return None
     side_raw = str(t.get("side", "")).upper()
     side = "buy" if side_raw == "BUY" else ("sell" if side_raw == "SELL" else "unknown")
+    wallet_raw = _first(t, "proxy_wallet", "proxyWallet")
     return WhaleEvent(
         platform="polymarket",
-        market_id=str(t.get("conditionId") or t.get("asset") or ""),
+        market_id=str(_first(t, "condition_id", "conditionId", "token_id", "asset") or ""),
         side=side,
         notional_usd=size * price,
         price=price,
         size=size,
         timestamp=ts,
-        wallet=normalize_address(t.get("proxyWallet")) if t.get("proxyWallet") else None,
+        wallet=normalize_address(wallet_raw) if wallet_raw else None,
         market_title=str(t.get("title") or ""),
-        raw_ref=str(t.get("transactionHash") or ""),
+        raw_ref=str(_first(t, "transaction_hash", "transactionHash") or ""),
     )
