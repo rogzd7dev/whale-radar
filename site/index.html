@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Whale Radar — 5-Minute Cielo Migration for Polymarket &amp; Hyperliquid</title>
+<title>Whale Radar: Open-Source Cielo Wallet List Importer</title>
 <style>
 :root {
   --bg: #070b12;
@@ -71,153 +71,83 @@ footer { max-width: 1120px; margin: 0 auto; padding: 28px 24px 48px; border-top:
 <nav class="nav">
   <div class="logo">WHALE RADAR</div>
   <div class="nav-links">
-    <a href="#timeline">Migration Window</a>
-    <a href="#demo">Interactive Feed</a>
-    <a href="#pricing">Pricing</a>
-    <a href="#payment">USDC Checkout</a>
+    <a href="#timeline">How It Works</a>
+    <a href="#tool">Free Tool</a>
+    <a href="#contact">Contact</a>
     <a href="#faq">FAQ</a>
   </div>
 </nav>
 <main class="wrap">
-  <div class="badge badge-warn">CIELO SUNSET WINDOW · EXPORT OPENS DEC 28 · SHUTDOWN JAN 20</div>
-  <h1>Migrate Your Cielo Watchlist in 5 Minutes.<br>Track Polymarket &amp; Hyperliquid Whales Locally.</h1>
-  <p class="lead">Open-source, strictly read-only, zero-private-key wallet radar. Drop in your Cielo CSV export with automatic header mapping, score smart-money fills across Polymarket Data API and Hyperliquid Info API, and run deterministic historical replays with zero SaaS lock-in.</p>
+  <div class="badge badge-warn">TRACKING ENDED DEC 31 · SAVE YOUR LIST CSV NOW</div>
+  <h1>Cielo Tracking Has Ended.<br>Import Your Wallet List With a Free Tool.</h1>
+  <p class="lead">Whale Radar is a free, open-source command-line tool. It reads your Cielo wallet list CSV on your own computer and tells you which rows it could not import. It is read-only and never asks for a private key.</p>
   <div class="cta-row">
-    <a class="btn btn-primary" href="#timeline">See 3-Step Migration</a>
-    <a class="btn btn-secondary" href="#demo">Inspect Sample Scoring</a>
+    <a class="btn btn-primary" href="https://github.com/rogzd7dev/whale-radar" target="_blank" rel="noopener">Get the Free Tool on GitHub</a>
   </div>
+  <p style="color:var(--muted);font-size:13px">Supports Polymarket and Hyperliquid only. It does not fetch live trades or send alerts. Tested on synthetic Cielo-style files, not yet checked against a real Cielo export.</p>
   <div class="stats">
-    <div class="stat"><div class="k">Dec 28</div><div class="v">Cielo CSV Export Window Opens</div></div>
-    <div class="stat"><div class="k">Jan 20</div><div class="v">Cielo Service Sunset Deadline</div></div>
-    <div class="stat"><div class="k">Zero Keys</div><div class="v">100% Read-Only Public Endpoints</div></div>
-    <div class="stat"><div class="k">Stdlib Core</div><div class="v">Python Pure-Stdlib v0.1 Architecture</div></div>
+    <div class="stat"><div class="k">Dec 31</div><div class="v">Cielo wallet tracking ended</div></div>
+    <div class="stat"><div class="k">Save Now</div><div class="v">Download your list while Cielo still offers it</div></div>
+    <div class="stat"><div class="k">Zero Keys</div><div class="v">No private key, no wallet connection</div></div>
+    <div class="stat"><div class="k">Local</div><div class="v">Your list stays on your computer</div></div>
   </div>
 
   <section id="timeline">
-    <h2>3-Step Cielo CSV Hot-Mapping Migration</h2>
-    <p class="sec-sub">Built-in <code>whale_radar/cielo.py</code> + <code>config/cielo_headers.json</code> handles column aliases automatically and logs row-level validation without silently dropping addresses.</p>
+    <h2>Import Your List in 3 Steps</h2>
+    <p class="sec-sub">You need Python 3 and a terminal.</p>
     <div class="grid-3">
       <div class="card">
-        <div class="badge">STEP 1 · DEC 28</div>
-        <h3>Export Cielo CSV</h3>
-        <p style="color:var(--muted);font-size:14px">Download your tracked wallet list as CSV from Cielo as soon as the Dec 28 export tool goes live.</p>
+        <div class="badge">STEP 1</div>
+        <h3>Download Your List</h3>
+        <p style="color:var(--muted);font-size:14px">Download your wallet list CSV from Cielo while the download is still available.</p>
       </div>
       <div class="card">
-        <div class="badge badge-green">STEP 2 · 60 SECONDS</div>
-        <h3>Parse &amp; Normalize</h3>
-        <div class="mono">parse_cielo_csv("cielo_export.csv")</div>
-        <p style="color:var(--muted);font-size:14px">Maps address, label, chain, and notes into normalized <code>WhaleEvent</code> watchlists with zero manual spreadsheet cleanup.</p>
+        <div class="badge">STEP 2</div>
+        <h3>Get the Tool</h3>
+        <p style="color:var(--muted);font-size:14px">Download or clone the code from GitHub. There is nothing else to install.</p>
       </div>
       <div class="card">
-        <div class="badge">STEP 3 · RUN READ-ONLY</div>
-        <h3>Score &amp; Replay</h3>
-        <div class="mono">replay(events, load_scoring_config())</div>
-        <p style="color:var(--muted);font-size:14px">Scores Polymarket Gamma/Data fills and Hyperliquid <code>userFills</code> / <code>clearinghouseState</code> with full rule-hit audit trails.</p>
+        <div class="badge">STEP 3</div>
+        <h3>Run the Import</h3>
+        <div class="mono">python3 cli.py import-cielo your_list.csv</div>
       </div>
     </div>
   </section>
 
-  <section id="demo">
-    <h2>Interactive Scored Whale Feed Preview</h2>
-    <p class="sec-sub">Sample output structure produced by <code>whale_radar/scoring.py</code> and <code>replay.py</code>.</p>
-    <div class="controls">
-      <select id="venue">
-        <option value="ALL">All Venues (Polymarket + Hyperliquid)</option>
-        <option value="Polymarket">Polymarket Only</option>
-        <option value="Hyperliquid">Hyperliquid Only</option>
-      </select>
-      <select id="tier">
-        <option value="ALL">All Tiers</option>
-        <option value="TIER-1 WHALE">TIER-1 WHALE</option>
-        <option value="TIER-2 SMART">TIER-2 SMART</option>
-        <option value="TIER-3 WATCH">TIER-3 WATCH</option>
-      </select>
-    </div>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Venue</th><th>Wallet</th><th>Market</th><th>Side</th><th>Notional</th><th>Tier</th><th>Triggered Rule</th></tr></thead>
-        <tbody id="tbody"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <section id="pricing">
-    <h2>Open-Source Core + Pure USDC Pro Tiers</h2>
+  <section id="tool">
+    <h2>Free and Open Source</h2>
     <div class="grid-3">
       <div class="card">
         <div class="badge">OPEN SOURCE</div>
-        <h3>Core CLI &amp; Cielo Migrator</h3>
+        <h3>Offline Command-Line Tool</h3>
         <div class="price">0 <span>USDC forever</span></div>
         <ul class="clean">
-          <li>Cielo CSV hot-mapper &amp; validation</li>
-          <li>Read-only Polymarket &amp; Hyperliquid clients</li>
-          <li>Deterministic JSONL replay &amp; scoring engine</li>
-          <li>Offline Builder Code (bytes32) order helper</li>
+          <li>Imports Cielo-style CSV files and lists the rows it could not read</li>
+          <li>Scores and replays trade files you already have</li>
+          <li>Exports a self-contained HTML report</li>
+          <li>Works on local files only; it does not fetch live trades</li>
         </ul>
-        <a class="btn btn-secondary" href="#timeline">Self-Host Free</a>
-      </div>
-      <div class="card featured">
-        <div class="badge badge-green">PRO ALERTS</div>
-        <h3>Curated Smart-Money Pack</h3>
-        <div class="price">49 <span>USDC / month</span></div>
-        <ul class="clean">
-          <li>Pre-verified Top 90+ Polymarket &amp; Hyperliquid leaderboard wallets</li>
-          <li>Custom scoring thresholds &amp; Telegram alert templates</li>
-          <li>Weekly leaderboard refresh &amp; win-rate pruning</li>
-          <li>Direct USDC payment via automated tail-amount matching</li>
-        </ul>
-        <a class="btn btn-primary" href="#payment">Reserve Pro in USDC</a>
-      </div>
-      <div class="card">
-        <div class="badge">DESK LICENSE</div>
-        <h3>Team Self-Hosted Setup</h3>
-        <div class="price">199 <span>USDC one-time</span></div>
-        <ul class="clean">
-          <li>Full source bundle + custom Cielo alias mapping</li>
-          <li>Multi-desk scoring rules &amp; HTML dashboard export</li>
-          <li>Zero telemetry, runs strictly inside your own VPS</li>
-          <li>1-on-1 async setup support via Telegram</li>
-        </ul>
-        <a class="btn btn-secondary" href="#payment">Pay with USDC</a>
+        <a class="btn btn-primary" href="https://github.com/rogzd7dev/whale-radar" target="_blank" rel="noopener">Get the Free Tool on GitHub</a>
       </div>
     </div>
   </section>
 
-  <section id="payment">
-    <h2>Pure On-Chain USDC Settlement (Tail-Amount Verified)</h2>
+  <section id="contact">
+    <h2>Contact</h2>
     <div class="paybox">
-      <p style="margin-top:0"><strong>Zero Stripe · Zero PayPal · Zero Custody.</strong> Powered by deterministic USDC tail-amount order matching (<code>tail_unit = 0.000001</code>).</p>
-      <p style="margin:0 0 6px"><strong>Pay to (Base Network USDC ONLY):</strong></p>
-      <div class="mono" id="pay-address">0xAf16b0EbeC8d64615c7151AD315026Adf1cfb9B8</div>
-      <p style="color:#f87171;font-weight:700;margin:10px 0">Base Network USDC ONLY. Do not send from Ethereum, Solana, TRON or any other network, and do not send USDT or any other token. Payments sent on the wrong network or in the wrong token may be permanently lost.</p>
-      <p style="margin-bottom:0;color:var(--muted);font-size:13px">After paying, send the transaction hash (Tx Hash) and the tier you chose by DM to <a href="https://x.com/amberintel" target="_blank" rel="noopener">@amberintel on X</a> or in a <a href="https://github.com/rogzd7dev/whale-radar/issues" target="_blank" rel="noopener">GitHub Issue</a> to confirm delivery. Want a free sample first? DM <a href="https://x.com/amberintel" target="_blank" rel="noopener">@amberintel</a>.</p>
+      <p style="margin:0;color:var(--muted);font-size:14px">Questions or a bug to report? Message <a href="https://x.com/amberintel" target="_blank" rel="noopener">@amberintel on X</a> or open a <a href="https://github.com/rogzd7dev/whale-radar/issues" target="_blank" rel="noopener">GitHub Issue</a>. Never send a private key or seed phrase.</p>
     </div>
   </section>
 
   <section id="faq">
     <h2>Frequently Asked Questions</h2>
     <details><summary>Does Whale Radar ever ask for private keys or wallet signatures?</summary><p>Never. All Polymarket and Hyperliquid modules are strictly read-only. Even the CLOB V2 Builder Code module builds unsigned offline structures only.</p></details>
-    <details><summary>What if Cielo changes CSV column names on Dec 28?</summary><p>Header aliases live in <code>config/cielo_headers.json</code>, so updating a column name takes one line of JSON without modifying Python code.</p></details>
+    <details><summary>What if Cielo changes its CSV column names?</summary><p>Header aliases live in <code>config/cielo_headers.json</code>, so updating a column name takes one line of JSON without modifying Python code.</p></details>
   </section>
 </main>
 <footer>
-  <div>Whale Radar · Read-Only Cielo Migration Toolkit</div>
-  <div>Zero Tracking · Pure Static HTML · Direct USDC Only</div>
+  <div>Whale Radar · Free Wallet List Importer</div>
+  <div>Zero Tracking · Pure Static HTML</div>
 </footer>
-<script>
-const ROWS = [{"venue":"Polymarket","wallet":"0x4bFb...982E","market":"US Macro / Rate Path 2027","side":"BUY YES","size":"42,500 USD","tier":"TIER-1 WHALE","rule":"size>=25k + high_win_rate"},{"venue":"Hyperliquid","wallet":"0x91aC...3f10","market":"BTC-PERP","side":"LONG","size":"185,000 USD","tier":"TIER-1 WHALE","rule":"userFills>=100k + low_leverage"},{"venue":"Polymarket","wallet":"0x7cD2...11aB","market":"Crypto ETF Flows Q1 2027","side":"BUY NO","size":"19,200 USD","tier":"TIER-2 SMART","rule":"size>=15k + early_entry"},{"venue":"Hyperliquid","wallet":"0x3eF8...77cD","market":"SOL-PERP","side":"SHORT","size":"68,400 USD","tier":"TIER-2 SMART","rule":"clearinghouseState_delta"},{"venue":"Polymarket","wallet":"0xa12B...44eF","market":"Tech Earnings Beat","side":"BUY YES","size":"12,800 USD","tier":"TIER-3 WATCH","rule":"cielo_imported_tag"}];
-const tbody = document.getElementById('tbody');
-const venue = document.getElementById('venue');
-const tier = document.getElementById('tier');
-function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
-function render(){
-  const v = venue.value, t = tier.value;
-  const f = ROWS.filter(r => (v==='ALL'||r.venue===v) && (t==='ALL'||r.tier===t));
-  tbody.innerHTML = f.map(r => '<tr><td>'+esc(r.venue)+'</td><td><code>'+esc(r.wallet)+'</code></td><td>'+esc(r.market)+'</td><td>'+esc(r.side)+'</td><td><strong>'+esc(r.size)+'</strong></td><td>'+esc(r.tier)+'</td><td><code>'+esc(r.rule)+'</code></td></tr>').join('') || '<tr><td colspan="7" style="color:#8ea3c1">No matching events.</td></tr>';
-}
-venue.addEventListener('change', render);
-tier.addEventListener('change', render);
-render();
-</script>
 </body>
 </html>

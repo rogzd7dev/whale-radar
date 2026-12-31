@@ -310,7 +310,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.set_defaults(func=cmd_import_cielo)
 
     s = sub.add_parser("watch-sample", help="run the offline watch-sample flow on a sample address set")
-    s.add_argument("--addresses", required=True, help="Sample address set CSV(supports G11 header variants)")
+    s.add_argument("--addresses", required=True, help="Sample address set CSV(supports several header variants)")
     s.add_argument("--events", default=str(DEFAULT_EVENTS),
                    help="offline replay event source (default samples/sample_events.jsonl)")
     s.add_argument("--out", default=None, help="write per-address summary to CSV")
