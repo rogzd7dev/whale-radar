@@ -187,9 +187,8 @@ footer { max-width: 1120px; margin: 0 auto; padding: 28px 24px 48px; border-top:
     <h2>Pure On-Chain USDC Settlement (Tail-Amount Verified)</h2>
     <div class="paybox">
       <p style="margin-top:0"><strong>Zero Stripe · Zero PayPal · Zero Custody.</strong> Powered by deterministic USDC tail-amount order matching (<code>tail_unit = 0.000001</code>).</p>
-      <div class="mono">EVM (Base / Arbitrum / Polygon) USDC Address: 0xYOUR_USDC_WALLET_ADDRESS_PLACEHOLDER</div>
-      <div class="mono" style="margin-top:8px">Solana USDC Address: YOUR_SOLANA_USDC_ADDRESS_PLACEHOLDER</div>
-      <p style="margin-bottom:0;color:var(--muted);font-size:13px">Before launch: replace placeholder addresses above with your verified self-custody wallet.</p>
+      <div class="mono">Settlement Networks: USDC / USDT on Base, Arbitrum, or Ethereum (verified address issued per order)</div>
+      <p style="margin-bottom:0;color:var(--muted);font-size:13px">To order or request a sample: DM <a href="https://x.com/amberintel" target="_blank" rel="noopener">@amberintel on X</a> or open an issue on <a href="https://github.com/rogzd7dev/whale-radar/issues" target="_blank" rel="noopener">GitHub</a>. Verified self-custody USDC/USDT address and invoice are sent directly.</p>
     </div>
   </section>
 
@@ -204,7 +203,7 @@ footer { max-width: 1120px; margin: 0 auto; padding: 28px 24px 48px; border-top:
   <div>Zero Tracking · Pure Static HTML · Direct USDC Only</div>
 </footer>
 <script>
-const ROWS = [{"venue":"Polymarket","wallet":"0x4bFb...982E","market":"US Macro / Rate Path 2027","side":"BUY YES","size":"$42,500","tier":"TIER-1 WHALE","rule":"size>=25k + high_win_rate"},{"venue":"Hyperliquid","wallet":"0x91aC...3f10","market":"BTC-PERP","side":"LONG","size":"$185,000","tier":"TIER-1 WHALE","rule":"userFills>=100k + low_leverage"},{"venue":"Polymarket","wallet":"0x7cD2...11aB","market":"Crypto ETF Flows Q1 2027","side":"BUY NO","size":"$19,200","tier":"TIER-2 SMART","rule":"size>=15k + early_entry"},{"venue":"Hyperliquid","wallet":"0x3eF8...77cD","market":"SOL-PERP","side":"SHORT","size":"$68,400","tier":"TIER-2 SMART","rule":"clearinghouseState_delta"},{"venue":"Polymarket","wallet":"0xa12B...44eF","market":"Tech Earnings Beat","side":"BUY YES","size":"$12,800","tier":"TIER-3 WATCH","rule":"cielo_imported_tag"}];
+const ROWS = [{"venue":"Polymarket","wallet":"0x4bFb...982E","market":"US Macro / Rate Path 2027","side":"BUY YES","size":"42,500 USD","tier":"TIER-1 WHALE","rule":"size>=25k + high_win_rate"},{"venue":"Hyperliquid","wallet":"0x91aC...3f10","market":"BTC-PERP","side":"LONG","size":"185,000 USD","tier":"TIER-1 WHALE","rule":"userFills>=100k + low_leverage"},{"venue":"Polymarket","wallet":"0x7cD2...11aB","market":"Crypto ETF Flows Q1 2027","side":"BUY NO","size":"19,200 USD","tier":"TIER-2 SMART","rule":"size>=15k + early_entry"},{"venue":"Hyperliquid","wallet":"0x3eF8...77cD","market":"SOL-PERP","side":"SHORT","size":"68,400 USD","tier":"TIER-2 SMART","rule":"clearinghouseState_delta"},{"venue":"Polymarket","wallet":"0xa12B...44eF","market":"Tech Earnings Beat","side":"BUY YES","size":"12,800 USD","tier":"TIER-3 WATCH","rule":"cielo_imported_tag"}];
 const tbody = document.getElementById('tbody');
 const venue = document.getElementById('venue');
 const tier = document.getElementById('tier');
