@@ -82,8 +82,14 @@ Exit codes: 0 = success, 1 = data/format error (printed with a trace),
 python3 -m unittest discover -s tests
 ```
 
-76 tests, all offline against mock transports and local fixtures.
+88 tests, all offline against mock transports and local fixtures.
 
 ## License
 
 MIT License
+
+## Links & Contact
+
+- **Hosted Cloud Actors (Apify Store)**: https://apify.com/bespoken/whale-radar
+- **Updates & Direct Contact (X)**: https://x.com/amberintel
+- **GitHub Profile**: https://github.com/rogzd7dev
