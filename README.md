@@ -1,5 +1,7 @@
 # Whale Radar — Read-Only Polymarket & Hyperliquid Whale Monitor
 
+**Live page:** [https://rogzd7dev.github.io/whale-radar/](https://rogzd7dev.github.io/whale-radar/) (pricing and Base Network USDC payment details)
+
 A pure-Python (standard library only) toolkit for tracking large-wallet
 activity across Polymarket and Hyperliquid. It imports Cielo watchlist
 exports with automatic header mapping, normalizes trades into a unified
