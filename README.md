@@ -18,7 +18,7 @@ entirely on mock transports.
 
 | Path | Purpose |
 | --- | --- |
-| `cli.py` | Unified CLI with four subcommands |
+| `cli.py` | Unified CLI with seven subcommands |
 | `whale_radar/` | Core package: read-only clients, event model, scoring, replay, Cielo importer, offline Builder Code adapter |
 | `config/scoring.json` | Scoring thresholds (all tiers and weights live here, not in code) |
 | `config/cielo_headers.json` | Cielo CSV header alias mapping (adaptable without code changes) |
@@ -44,6 +44,35 @@ python3 cli.py score-report --events samples/sample_events.jsonl \
 # 4. render a scoring CSV as a self-contained static HTML dashboard
 python3 cli.py export-html --input score_report.csv --out dashboard.html
 ```
+
+### Check a wallet list
+
+```bash
+# 1. clean a wallet-list CSV (offline)
+python3 cli.py prepare-watchlist my_list.csv --out-dir result
+
+# 2. look up public activity for each address (uses the network)
+python3 cli.py check-cielo result/watchlist.csv \
+    --out result/activity.csv --summary result/activity_summary.json
+
+# 3. write the active addresses as separate Polymarket and Hyperliquid lists (offline)
+python3 cli.py scan-input result/activity.csv --out result/scan_input.json
+```
+
+Step 1 writes `watchlist.csv`, `rejected.csv`, `unsupported.csv` and
+`summary.json`. Every data row ends up in exactly one of the three CSV files.
+Never put a private key or seed phrase in the file: if one is found, the
+whole file is refused and nothing is written.
+
+`check-cielo` is the only command that uses the network. It sends the
+addresses you give it to the public Polymarket and Hyperliquid APIs and
+reports whether they show any activity. A failed query is reported as
+`check_failed`, never as "no activity".
+
+Only Polymarket and Hyperliquid are supported. Addresses from other chains
+are listed in `unsupported.csv`. The wallet-list format was checked against
+one real Cielo export with 4 rows (31 December 2026), so please review the
+result for larger or unusual files.
 
 Requires Python 3.12+. No installation step and no dependencies.
 Exit codes: 0 = success, 1 = data/format error (printed with a trace),
@@ -84,7 +113,7 @@ Exit codes: 0 = success, 1 = data/format error (printed with a trace),
 python3 -m unittest discover -s tests
 ```
 
-88 tests, all offline against mock transports and local fixtures.
+164 tests, all offline against mock transports and local fixtures.
 
 ## License
 

@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""whale-radar unified CLI: four ready-to-use subcommands.
+"""whale-radar unified CLI: seven ready-to-use subcommands.
 
   import-cielo   Import a Cielo export CSV (reuses the whale_radar.cielo hot-mapping importer)
   watch-sample   Run the offline watch-sample flow over a sample address set (replay source = local mock/sample events, zero network)
   score-report   Score events with scoring.py tiers and write CSV + Markdown reports (every hit traced)
   export-html    Render a scoring CSV into a self-contained static HTML dashboard (no external links, opens offline)
+  prepare-watchlist  Clean a wallet-list CSV into watchlist, rejected and unsupported files (offline; refuses files with private keys)
+  scan-input     Turn a check-cielo result into separate Polymarket and Hyperliquid address lists (offline)
+  check-cielo    Look up public Polymarket and Hyperliquid activity for a list of addresses (uses the network)
 
 The safety boundary matches the main project: strictly read-only, zero
-private keys, zero signing, zero order placement; every subcommand only
-reads local files. Exit codes: 0 = success; 1 = data/format error (printed
+private keys, zero signing, zero order placement. Only check-cielo uses
+the network; the other subcommands read local files. Exit codes: 0 = success; 1 = data/format error (printed
 with a trace); 2 = bad arguments or missing file.
 """
 from __future__ import annotations
@@ -29,6 +32,8 @@ from whale_radar.cielo import (CieloImportError, _resolve_columns,
 from whale_radar.events import normalize_address
 from whale_radar.replay import load_events, replay
 from whale_radar.scoring import load_scoring_config
+from whale_radar import verify, watchlist
+from whale_radar.cielo_import import scan_text_for_secrets
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT_EVENTS = ROOT / "samples" / "sample_events.jsonl"
@@ -79,6 +84,11 @@ def cmd_import_cielo(args) -> int:
         return 2
     mapping = load_header_mapping(args.mapping)
     text = p.read_text(encoding="utf-8-sig")
+    try:
+        scan_text_for_secrets(text)
+    except ValueError as e:  # reports the line number only, never the content
+        print(f"Error: {e}", file=sys.stderr)
+        return 1
     reader = csv.DictReader(io.StringIO(text))
     try:
         resolved = _resolve_columns(reader.fieldnames, mapping)
@@ -329,6 +339,18 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--input", required=True, help="score-report output CSV")
     s.add_argument("--out", required=True, help="HTML output path")
     s.set_defaults(func=cmd_export_html)
+
+    s = sub.add_parser("check-cielo", help="Check addresses for public Polymarket and Hyperliquid activity (uses the network)")
+    verify.add_arguments(s)
+    s.set_defaults(func=verify.run)
+
+    s = sub.add_parser("prepare-watchlist", help="Clean a wallet-list CSV into watchlist, rejected and unsupported files")
+    watchlist.add_prepare_arguments(s)
+    s.set_defaults(func=watchlist.run_prepare)
+
+    s = sub.add_parser("scan-input", help="Turn a check-cielo result into scan input JSON")
+    watchlist.add_scan_arguments(s)
+    s.set_defaults(func=watchlist.run_scan_input)
     return p
 
 

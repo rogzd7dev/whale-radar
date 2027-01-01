@@ -122,7 +122,8 @@ class TestWatchSample(unittest.TestCase):
                                 "--events", str(SAMPLE_EVENTS), "--out", str(out_csv)])
             self.assertEqual(code, 0)
             self.assertIn("addresses_with_activity=2", out)
-            rows = list(csv.DictReader(open(out_csv, encoding="utf-8")))
+            with open(out_csv, encoding="utf-8") as f:
+                rows = list(csv.DictReader(f))
             self.assertEqual(rows[0]["events"], "1")
             self.assertEqual(rows[0]["total_notional_usd"], "250000")
             self.assertEqual(rows[1]["total_notional_usd"], "45000")
@@ -155,7 +156,8 @@ class TestScoreReport(unittest.TestCase):
             code, out, _ = run(["score-report", "--out-csv", str(oc), "--out-md", str(om)])
             self.assertEqual(code, 0)
             self.assertIn("events_scored=3", out)
-            rows = list(csv.DictReader(open(oc, encoding="utf-8")))
+            with open(oc, encoding="utf-8") as f:
+                rows = list(csv.DictReader(f))
             self.assertEqual(len(rows), 3)
             tiers = {r["wallet"]: r["tier"] for r in rows}
             self.assertEqual(tiers[W1], "whale")          # 250,000
@@ -170,7 +172,8 @@ class TestScoreReport(unittest.TestCase):
             code, _, _ = run(["score-report", "--addresses", str(TOP91),
                               "--out-csv", str(oc), "--out-md", str(om)])
             self.assertEqual(code, 0)
-            rows = list(csv.DictReader(open(oc, encoding="utf-8")))
+            with open(oc, encoding="utf-8") as f:
+                rows = list(csv.DictReader(f))
             self.assertTrue(all(r["in_sample"] == "no" for r in rows))
 
     def test_report_sample_member_gets_smart_money_label(self):
@@ -181,7 +184,8 @@ class TestScoreReport(unittest.TestCase):
             code, _, _ = run(["score-report", "--addresses", str(p),
                               "--out-csv", str(oc), "--out-md", str(om)])
             self.assertEqual(code, 0)
-            rows = list(csv.DictReader(open(oc, encoding="utf-8")))
+            with open(oc, encoding="utf-8") as f:
+                rows = list(csv.DictReader(f))
             row1 = [r for r in rows if r["wallet"] == W1][0]
             self.assertEqual(row1["in_sample"], "yes")
             self.assertIn("label=smart_money", row1["hits"])
