@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Whale Radar: Open-Source Cielo Wallet List Importer</title>
+<title>Whale Radar: Open-Source Cielo Wallet List Importer and Setup</title>
 <style>
 :root {
   --bg: #070b12;
@@ -73,6 +73,7 @@ footer { max-width: 1120px; margin: 0 auto; padding: 28px 24px 48px; border-top:
   <div class="nav-links">
     <a href="#timeline">How It Works</a>
     <a href="#tool">Free Tool</a>
+    <a href="#setup">Setup Service</a>
     <a href="#contact">Contact</a>
     <a href="#faq">FAQ</a>
   </div>
@@ -80,21 +81,22 @@ footer { max-width: 1120px; margin: 0 auto; padding: 28px 24px 48px; border-top:
 <main class="wrap">
   <div class="badge badge-warn">TRACKING ENDED DEC 31 · SAVE YOUR LIST CSV NOW</div>
   <h1>Cielo Tracking Has Ended.<br>Import Your Wallet List With a Free Tool.</h1>
-  <p class="lead">Whale Radar is a free, open-source command-line tool. It reads your Cielo wallet list CSV on your own computer and tells you which rows it could not import. It is read-only and never asks for a private key.</p>
+  <p class="lead">Whale Radar is a free, open-source command-line tool. It reads your Cielo wallet list CSV on your own computer and tells you which rows it could not import. It is read-only and never asks for a private key. If you would rather not use a terminal, we can prepare the list for you.</p>
   <div class="cta-row">
     <a class="btn btn-primary" href="https://github.com/rogzd7dev/whale-radar" target="_blank" rel="noopener">Get the Free Tool on GitHub</a>
+    <a class="btn btn-secondary" href="#setup">List Setup: 49 USDC</a>
   </div>
-  <p style="color:var(--muted);font-size:13px">Supports Polymarket and Hyperliquid only. It does not fetch live trades or send alerts. Tested on synthetic Cielo-style files, not yet checked against a real Cielo export.</p>
+  <p style="color:var(--muted);font-size:13px">Supports Polymarket and Hyperliquid only. No push alerts. The list format was checked against one real Cielo export with 4 rows, so please review the result for larger or unusual files.</p>
   <div class="stats">
     <div class="stat"><div class="k">Dec 31</div><div class="v">Cielo wallet tracking ended</div></div>
     <div class="stat"><div class="k">Save Now</div><div class="v">Download your list while Cielo still offers it</div></div>
     <div class="stat"><div class="k">Zero Keys</div><div class="v">No private key, no wallet connection</div></div>
-    <div class="stat"><div class="k">Local</div><div class="v">Your list stays on your computer</div></div>
+    <div class="stat"><div class="k">Local Import</div><div class="v">The free import runs on your computer, offline</div></div>
   </div>
 
   <section id="timeline">
     <h2>Import Your List in 3 Steps</h2>
-    <p class="sec-sub">You need Python 3 and a terminal.</p>
+    <p class="sec-sub">You need Python 3.12 or later and a terminal.</p>
     <div class="grid-3">
       <div class="card">
         <div class="badge">STEP 1</div>
@@ -109,13 +111,13 @@ footer { max-width: 1120px; margin: 0 auto; padding: 28px 24px 48px; border-top:
       <div class="card">
         <div class="badge">STEP 3</div>
         <h3>Run the Import</h3>
-        <div class="mono">python3 cli.py import-cielo your_list.csv</div>
+        <div class="mono">python3 cli.py prepare-watchlist your_list.csv --out-dir result</div>
       </div>
     </div>
   </section>
 
   <section id="tool">
-    <h2>Free and Open Source</h2>
+    <h2>Use It Yourself</h2>
     <div class="grid-3">
       <div class="card">
         <div class="badge">OPEN SOURCE</div>
@@ -125,10 +127,68 @@ footer { max-width: 1120px; margin: 0 auto; padding: 28px 24px 48px; border-top:
           <li>Imports Cielo-style CSV files and lists the rows it could not read</li>
           <li>Scores and replays trade files you already have</li>
           <li>Exports a self-contained HTML report</li>
-          <li>Works on local files only; it does not fetch live trades</li>
+          <li>Import, scoring and reports work on local files only</li>
+          <li>An optional activity check sends addresses to the public Polymarket and Hyperliquid APIs</li>
         </ul>
         <a class="btn btn-primary" href="https://github.com/rogzd7dev/whale-radar" target="_blank" rel="noopener">Get the Free Tool on GitHub</a>
       </div>
+      <div class="card">
+        <div class="badge">ON APIFY</div>
+        <h3>Wallet Scan in Your Browser</h3>
+        <div class="price">0.05 <span>USD per scan that returns data</span></div>
+        <ul class="clean">
+          <li>Recent Polymarket trades, plus Hyperliquid fills and open positions</li>
+          <li>Runs in your own Apify account, billed by Apify</li>
+          <li>Apify adds its own small start fee to every run</li>
+          <li>Each run is a snapshot, not a live alert</li>
+        </ul>
+        <a class="btn btn-secondary" href="https://apify.com/bespoken/whale-radar" target="_blank" rel="noopener">Open on Apify</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="setup">
+    <h2>Cielo List Setup</h2>
+    <p class="sec-sub">We clean your list and check every address for you. You see the numbers before you pay.</p>
+    <div class="grid-3">
+      <div class="card featured">
+        <div class="badge badge-green">ONE-TIME SERVICE</div>
+        <h3>Cielo List Setup</h3>
+        <div class="price">49 <span>USDC one-time</span></div>
+        <ul class="clean">
+          <li>Polymarket and Hyperliquid only, up to 200 EVM addresses</li>
+          <li>A cleaned wallet list, plus every row left out and the reason</li>
+          <li>A dated activity check for each address on both platforms</li>
+          <li>A ready-to-paste input file for the Apify scan</li>
+          <li>A one-page guide in English</li>
+        </ul>
+        <a class="btn btn-primary" href="https://x.com/amberintel" target="_blank" rel="noopener">Ask for a Free Check on X</a>
+      </div>
+      <div class="card">
+        <h3>How It Works</h3>
+        <ul class="clean">
+          <li>Message us first. We will agree on a private way to send the CSV.</li>
+          <li>Within 24 hours of receiving it, we reply with four numbers: total addresses, addresses we can check, active on Polymarket, active on Hyperliquid.</li>
+          <li>If fewer than 5 addresses are active, we will advise against buying and will not take payment.</li>
+          <li>Otherwise you decide. Files arrive within 24 hours after your payment is confirmed.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Fixes, Refunds and Limits</h3>
+        <ul class="clean">
+          <li>One free correction within 48 hours of delivery.</li>
+          <li>Full 49 USDC refund if the numbers do not add up, labels do not match your file, or more than 5% of the checks could not be completed, and we cannot fix it.</li>
+          <li>Not included: push or Telegram alerts, Solana or other chains, hosting, ongoing updates, or trading advice.</li>
+          <li>Your file is kept private and deleted 7 days after delivery.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="paybox" id="payment">
+      <p style="margin-top:0"><strong>Please do not pay before we have sent you the free check.</strong></p>
+      <p style="margin:0 0 6px"><strong>Pay exactly 49 USDC to (Base network only):</strong></p>
+      <div class="mono" id="pay-address" style="word-break:break-all">0xAf16b0EbeC8d64615c7151AD315026Adf1cfb9B8</div>
+      <p style="color:#f87171;font-weight:700;margin:10px 0">Base network USDC only. Do not send from Ethereum, Solana, TRON or any other network, and do not send USDT or any other token. Payments sent on the wrong network or in the wrong token may be permanently lost.</p>
+      <p style="margin-bottom:0;color:var(--muted);font-size:13px">After paying, send the transaction hash to <a href="https://x.com/amberintel" target="_blank" rel="noopener">@amberintel on X</a> by direct message. Send only the tracked-wallet list CSV. Never send a trading wallet export, private key or seed phrase, and never post your list in a public GitHub Issue.</p>
     </div>
   </section>
 
@@ -142,6 +202,8 @@ footer { max-width: 1120px; margin: 0 auto; padding: 28px 24px 48px; border-top:
   <section id="faq">
     <h2>Frequently Asked Questions</h2>
     <details><summary>Does Whale Radar ever ask for private keys or wallet signatures?</summary><p>Never. All Polymarket and Hyperliquid modules are strictly read-only. Even the CLOB V2 Builder Code module builds unsigned offline structures only.</p></details>
+    <details><summary>Why does an address I know look inactive on Polymarket?</summary><p>Polymarket trades usually sit under a proxy wallet, which can differ from the address in your list. "Active" can also mean old activity, so check the date of the last activity.</p></details>
+    <details><summary>Do I need the paid setup?</summary><p>No. The free tool does the same cleaning and activity check if you are comfortable with a terminal.</p></details>
     <details><summary>What if Cielo changes its CSV column names?</summary><p>Header aliases live in <code>config/cielo_headers.json</code>, so updating a column name takes one line of JSON without modifying Python code.</p></details>
   </section>
 </main>
