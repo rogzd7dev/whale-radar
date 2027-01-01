@@ -62,8 +62,9 @@ _BASE58_RUN_RE = re.compile(
     r"(?<![1-9A-HJ-NP-Za-km-z])[1-9A-HJ-NP-Za-km-z]{80,90}"
     r"(?![1-9A-HJ-NP-Za-km-z])"
 )
-# A Solana key file is a list of 64 numbers from 0 to 255.
-_BYTE_ARRAY_RE = re.compile(r"(?<!\d)(?:\d{1,3}\s*[,;|\s]\s*){63}\d{1,3}(?!\d)")
+# A Solana key file is a list of 64 numbers from 0 to 255. The separator has
+# exactly one way to match, so long runs of spaces cannot cause backtracking.
+_BYTE_ARRAY_RE = re.compile(r"(?<!\d)(?:\d{1,3}(?:\s*[,;|]\s*|\s+)){63}\d{1,3}(?!\d)")
 _ALPHA_TOKEN_RE = re.compile(r"[a-z]+")
 
 _CANONICAL_ORDER = ("wallet", "label", "list_name", "alerts")

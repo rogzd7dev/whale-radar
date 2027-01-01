@@ -39,7 +39,7 @@ class HyperliquidClient:
         addr = normalize_address(wallet)
         if addr is None:
             raise ValueError(f"invalid wallet address: {wallet!r}")
-        query: dict = {"type": "userFillsByTime" if start_time_ms else "userFills", "user": addr}
+        query: dict = {"type": "userFillsByTime" if start_time_ms is not None else "userFills", "user": addr}
         if start_time_ms is not None:
             query["startTime"] = int(start_time_ms)
         payload = self.info(query)

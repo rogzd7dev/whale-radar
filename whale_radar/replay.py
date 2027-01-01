@@ -12,16 +12,27 @@ import io
 import json
 from decimal import Decimal
 
-from .events import WhaleEvent
+from .events import WhaleEvent, to_decimal, to_timestamp
 from .scoring import ScoreResult, score_event
 
 
 def load_events(path) -> list[WhaleEvent]:
-    text = open(path, encoding="utf-8").read()
-    return load_events_from_text(text, str(path))
+    with open(path, encoding="utf-8-sig") as f:
+        return load_events_from_text(f.read(), str(path))
+
+
+def _event(raw, line_no: int) -> WhaleEvent:
+    """A missing amount or time must not be scored as 0, so it is an error."""
+    if not isinstance(raw, dict):
+        raise ValueError(f"event file line {line_no}: not an object")
+    for name, parse in (("notional_usd", to_decimal), ("timestamp", to_timestamp)):
+        if parse(raw.get(name)) is None:
+            raise ValueError(f"event file line {line_no}: {name} is missing or unreadable")
+    return WhaleEvent.from_dict(raw)
 
 
 def load_events_from_text(text: str, source_name: str = "") -> list[WhaleEvent]:
+    """Raises ValueError with the line number when an event cannot be read."""
     events: list[WhaleEvent] = []
     stripped = text.strip()
     if not stripped:
@@ -29,12 +40,16 @@ def load_events_from_text(text: str, source_name: str = "") -> list[WhaleEvent]:
     if source_name.endswith(".csv") or stripped.splitlines()[0].count(",") >= 2 and "{" not in stripped[:2]:
         reader = csv.DictReader(io.StringIO(text))
         for row in reader:
-            events.append(WhaleEvent.from_dict(dict(row)))
+            events.append(_event(row, reader.line_num))
     else:
-        for line in text.splitlines():
-            line = line.strip()
-            if line:
-                events.append(WhaleEvent.from_dict(json.loads(line)))
+        # Split on newlines only: JSON strings may contain U+2028 and similar.
+        for line_no, line in enumerate(text.split("\n"), start=1):
+            if line.strip():
+                try:
+                    raw = json.loads(line)
+                except ValueError:
+                    raise ValueError(f"event file line {line_no}: not valid JSON") from None
+                events.append(_event(raw, line_no))
     return events
 
 

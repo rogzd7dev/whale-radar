@@ -73,6 +73,12 @@ def parse_cielo_csv(text: str, mapping: dict | None = None) -> dict:
     rows = 0
     for i, row in enumerate(reader, start=2):  # Line numbers include the header row
         rows += 1
+        # DictReader stores surplus cells under None. They mean an unquoted
+        # comma shifted the columns, so label, amount and time are unreliable.
+        if any((cell or "").strip() for cell in row.get(None) or []):
+            errors.append({"line": i, "field": "row", "value": "",
+                           "reason": "more cells than the header; use prepare-watchlist"})
+            continue
         raw_wallet = (row.get(resolved["wallet"]) or "").strip()
         wallet = normalize_address(raw_wallet)
         if wallet is None:

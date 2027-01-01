@@ -29,19 +29,20 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from whale_radar.cielo import (CieloImportError, _resolve_columns,
                                load_header_mapping, parse_cielo_csv)
-from whale_radar.events import normalize_address
+from whale_radar.events import normalize_address, to_decimal
 from whale_radar.replay import load_events, replay
 from whale_radar.scoring import load_scoring_config
 from whale_radar import verify, watchlist
-from whale_radar.cielo_import import scan_text_for_secrets
+from whale_radar.cielo_import import decode_cielo_bytes, scan_text_for_secrets
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT_EVENTS = ROOT / "samples" / "sample_events.jsonl"
 
 # Candidate headers for the address column of a sample address-set CSV (matched after normalization: lowercase, ignoring space/underscore differences)
-_ADDRESS_HEADERS = {"publicaddress", "wallet", "walletaddress", "address", "address", "walletaddress"}
-_PLATFORM_HEADERS = {"platform", "platform", "chain", "network", "chain", "network"}
-_LABEL_HEADERS = {"displayname", "label", "name", "label", "note"}
+# The first match wins, so the order is fixed (a set would make it random per run).
+_ADDRESS_HEADERS = ("address", "publicaddress", "walletaddress", "wallet")
+_PLATFORM_HEADERS = ("platform", "chain", "network")
+_LABEL_HEADERS = ("label", "displayname", "name", "note")
 
 
 def _norm(s: str) -> str:
@@ -83,8 +84,8 @@ def cmd_import_cielo(args) -> int:
         print(f"Error: input file does not exist: {p}", file=sys.stderr)
         return 2
     mapping = load_header_mapping(args.mapping)
-    text = p.read_text(encoding="utf-8-sig")
     try:
+        text = decode_cielo_bytes(p.read_bytes())
         scan_text_for_secrets(text)
     except ValueError as e:  # reports the line number only, never the content
         print(f"Error: {e}", file=sys.stderr)
@@ -130,10 +131,10 @@ def cmd_watch_sample(args) -> int:
             return 2
     try:
         addrs = load_address_set(ap)
+        events = load_events(ep)
     except ValueError as e:
         print(f"Error: {e}", file=sys.stderr)
         return 1
-    events = load_events(ep)
     by_wallet: dict[str, list] = {}
     for e in events:
         if e.wallet:
@@ -167,7 +168,8 @@ def cmd_watch_sample(args) -> int:
                                ["address", "platform", "label", "events", "buy", "sell",
                                 "total_notional_usd", "last_timestamp"])
             w.writeheader()
-            w.writerows(rows)
+            w.writerows({**r, "platform": verify._cell(r["platform"]),
+                         "label": verify._cell(r["label"])} for r in rows)
         print(f"wrote={args.out}")
     return 0
 
@@ -192,17 +194,21 @@ def cmd_score_report(args) -> int:
     config = load_scoring_config(args.config)
     # Sample-set addresses are scored with the config's existing smart_money label rule (as defined by the sample set itself; every rule hit is traced)
     wallet_labels = {addr: "smart_money" for addr in sample}
-    events = load_events(ep)
+    try:
+        events = load_events(ep)
+    except ValueError as e:
+        print(f"Error: {e}", file=sys.stderr)
+        return 1
     result = replay(events, config, wallet_labels=wallet_labels, top_n=len(events) or 1)
     rows = []
     for item in result["items"]:
         e, r = item["event"], item["result"]
         rows.append({
             "timestamp": e["timestamp"],
-            "platform": e["platform"],
-            "market_id": e["market_id"],
-            "market_title": e["market_title"],
-            "side": e["side"],
+            "platform": verify._cell(e["platform"]),
+            "market_id": verify._cell(e["market_id"]),
+            "market_title": verify._cell(e["market_title"]),
+            "side": verify._cell(e["side"]),
             "wallet": e["wallet"] or "",
             "in_sample": "yes" if (e["wallet"] or "") in sample else "no",
             "notional_usd": e["notional_usd"],
@@ -233,9 +239,12 @@ def cmd_score_report(args) -> int:
         "|---|---|---|---|---|---|---|---|---|---|",
     ]
     for r in rows:
+        platform, market, side = (
+            " ".join(text.replace("|", "\\|").split())
+            for text in (r["platform"], r["market_title"] or r["market_id"], r["side"]))
         lines.append(
-            f"| {r['timestamp']} | {r['platform']} | {r['market_title'] or r['market_id']} "
-            f"| {r['side']} | {r['wallet']} | {r['in_sample']} | {r['notional_usd']} "
+            f"| {r['timestamp']} | {platform} | {market} "
+            f"| {side} | {r['wallet']} | {r['in_sample']} | {r['notional_usd']} "
             f"| {r['score']} | {r['tier']} | {r['hits']} |")
     out_md = Path(args.out_md)
     out_md.parent.mkdir(parents=True, exist_ok=True)
@@ -263,9 +272,14 @@ def cmd_export_html(args) -> int:
         return 1
     tier_counts: dict[str, int] = {}
     total = Decimal("0")
-    for r in rows:
+    for n, r in enumerate(rows, start=1):
+        notional = to_decimal(r["notional_usd"] or "0")
+        if notional is None or r["tier"] is None:
+            print(f"Error: scoring CSV data row {n} is incomplete or has an unreadable amount",
+                  file=sys.stderr)
+            return 1
         tier_counts[r["tier"]] = tier_counts.get(r["tier"], 0) + 1
-        total += Decimal(str(r["notional_usd"] or "0"))
+        total += notional
     trs = []
     for r in rows:
         cells = [r.get("timestamp", ""), r.get("platform", ""),

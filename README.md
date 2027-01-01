@@ -83,7 +83,9 @@ Exit codes: 0 = success, 1 = data/format error (printed with a trace),
 - **Cielo import** — `whale_radar/cielo.py` maps export headers through
   `config/cielo_headers.json` (case-insensitive aliases, BOM/space tolerant).
   Row-level problems are collected into an `errors` list with line numbers;
-  bad rows are skipped and counted, never silently dropped.
+  bad rows are skipped and counted, never silently dropped. A row with more
+  cells than the header (an unquoted comma in a label) is reported as an
+  error; `prepare-watchlist` can read such rows.
 - **Event model** — Polymarket and Hyperliquid fills are normalized into one
   `WhaleEvent` structure. Amounts are `Decimal`, timestamps are epoch
   seconds, addresses are lowercased.
@@ -92,7 +94,8 @@ Exit codes: 0 = success, 1 = data/format error (printed with a trace),
   market liquidity, wallet labels). Every rule hit is recorded in the result.
 - **Replay** — `whale_radar/replay.py` replays local JSONL/CSV event files in
   `(timestamp, original row order)` so the same input always produces the
-  same output, with per-tier counts and totals.
+  same output, with per-tier counts and totals. An event without a readable
+  amount or time stops the run with its line number.
 - **Builder Code adapter** — `whale_radar/builder_code.py` builds *unsigned*
   order data structures carrying a bytes32 Builder Code and structurally
   validates `listBuilderTrades` responses. It contains no signing or
@@ -113,7 +116,7 @@ Exit codes: 0 = success, 1 = data/format error (printed with a trace),
 python3 -m unittest discover -s tests
 ```
 
-164 tests, all offline against mock transports and local fixtures.
+181 tests, all offline against mock transports and local fixtures.
 
 ## License
 

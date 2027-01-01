@@ -23,35 +23,36 @@ def normalize_address(value):
 
 
 def to_decimal(value):
-    """Convert amount-like fields to Decimal: strip $, commas and spaces; return None on failure."""
+    """Convert amount-like fields to Decimal: strip $, commas and spaces; return None on failure.
+    NaN and infinity are failures too: they cannot be compared or summed."""
     if value is None:
         return None
-    if isinstance(value, Decimal):
-        return value
-    if isinstance(value, (int, float)):
-        return Decimal(str(value))
     s = str(value).strip().replace("$", "").replace(",", "").replace(" ", "")
     if s == "":
         return None
     try:
-        return Decimal(s)
+        number = Decimal(s)
     except InvalidOperation:
         return None
+    return number if number.is_finite() else None
 
 
 def to_timestamp(value):
     """Normalize a timestamp to epoch seconds (int). Accepts epoch seconds/milliseconds and ISO8601 strings. Returns None on failure."""
-    if value is None:
+    if value is None or isinstance(value, bool):
         return None
     if isinstance(value, (int, float)):
-        v = int(value)
+        try:
+            v = int(value)
+        except (ValueError, OverflowError):  # NaN or infinity
+            return None
         if v > 10_000_000_000:  # Milliseconds
             v //= 1000
         return v
     s = str(value).strip()
     if s == "":
         return None
-    if s.isdigit():
+    if s.isdecimal():
         v = int(s)
         if v > 10_000_000_000:
             v //= 1000
@@ -94,16 +95,16 @@ class WhaleEvent:
     @classmethod
     def from_dict(cls, d: dict) -> "WhaleEvent":
         return cls(
-            platform=str(d.get("platform", "unknown")),
-            market_id=str(d.get("market_id", "")),
-            side=str(d.get("side", "unknown")),
+            platform=str(d.get("platform") or "unknown"),
+            market_id=str(d.get("market_id") or ""),
+            side=str(d.get("side") or "unknown"),
             notional_usd=to_decimal(d.get("notional_usd")) or Decimal("0"),
             price=to_decimal(d.get("price")),
             size=to_decimal(d.get("size")),
             timestamp=to_timestamp(d.get("timestamp")) or 0,
             wallet=normalize_address(d.get("wallet")) if d.get("wallet") else None,
-            market_title=str(d.get("market_title", "")),
-            raw_ref=str(d.get("raw_ref", "")),
+            market_title=str(d.get("market_title") or ""),
+            raw_ref=str(d.get("raw_ref") or ""),
         )
 
 
